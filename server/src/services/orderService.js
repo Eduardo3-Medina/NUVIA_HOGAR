@@ -1,16 +1,21 @@
 import { randomUUID } from 'node:crypto';
-import { findProductById } from './productService.js';
-const orders = [];
-export function createOrder({ customer, items }) {
-  const normalizedItems = items.map(item => {
-    const product = findProductById(item.productId);
+import * as productRepository from '../repositories/productRepository.js';
+import * as orderRepository from '../repositories/orderRepository.js';
+
+export async function createOrder({ customer, items }) {
+  const normalized = [];
+  for (const item of items) {
+    const product = await productRepository.findById(item.productId);
+    const quantity = Number(item.quantity);
     if (!product) throw new Error(`El producto ${item.productId} no existe.`);
-    if (!Number.isInteger(item.quantity) || item.quantity < 1 || item.quantity > 20) throw new Error('La cantidad debe estar entre 1 y 20 unidades.');
-    return { productId: product.id, name: product.name, unitPrice: product.price, quantity: item.quantity, subtotal: Number((product.price * item.quantity).toFixed(2)) };
+    if (!Number.isInteger(quantity) || quantity < 1 || quantity > 20)
+      throw new Error('La cantidad debe estar entre 1 y 20.');
+    normalized.push({ productId: product.id, name: product.name, price: product.price, quantity });
+  }
+  const subtotal = normalized.reduce((sum, item) => sum + item.price * item.quantity, 0);
+  return orderRepository.create({
+    orderNumber: randomUUID().slice(0, 8).toUpperCase(),
+    customer, items: normalized, subtotal, total: subtotal, status: 'REGISTRADO'
   });
-  const total = Number(normalizedItems.reduce((sum, item) => sum + item.subtotal, 0).toFixed(2));
-  const order = { id: `NH-${Date.now()}-${randomUUID().slice(0,6).toUpperCase()}`, customer, items: normalizedItems, total, status: 'REGISTRADO', createdAt: new Date().toISOString() };
-  orders.unshift(order);
-  return order;
 }
-export const findAllOrders = () => orders;
+export const findAllOrders = () => orderRepository.list();

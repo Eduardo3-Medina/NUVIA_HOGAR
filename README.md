@@ -24,3 +24,7 @@ Proyecto de Programación Web desarrollado con HTML5, CSS3, JavaScript y Bootstr
 - `js/cart-page.js`: cantidades, eliminación y resumen del carrito.
 - `js/checkout.js`: validación y simulación del pedido.
 - `js/contact.js`: validación del formulario de contacto.
+
+## Producto Académico 4
+
+La versión PA4 y las instrucciones de ejecución están en [`README_PA4.md`](README_PA4.md). Incluye MongoDB, CRUD de productos, índices y un benchmark con `explain("executionStats")`.

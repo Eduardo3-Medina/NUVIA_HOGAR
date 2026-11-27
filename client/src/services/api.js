@@ -11,9 +11,16 @@ async function request(path, options = {}) {
 }
 
 export const productService = {
-  getAll: () => request('/products'),
+  getAll: (params = { limit: 50 }) => {
+    const query = new URLSearchParams(params).toString();
+    return request(`/products${query ? `?${query}` : ''}`);
+  },
   getById: (id) => request(`/products/${id}`),
+  create: (product) => request('/products', { method: 'POST', body: JSON.stringify(product) }),
+  update: (id, product) => request(`/products/${id}`, { method: 'PUT', body: JSON.stringify(product) }),
+  remove: (id) => request(`/products/${id}`, { method: 'DELETE' }),
 };
+
 export const orderService = {
   create: (order) => request('/orders', { method: 'POST', body: JSON.stringify(order) }),
   getAll: () => request('/orders'),

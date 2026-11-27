@@ -1,0 +1,11 @@
+services:
+  mongodb:
+    image: mongo:7
+    container_name: nuvia-hogar-mongodb
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - nuvia_mongodb_data:/data/db
+volumes:
+  nuvia_mongodb_data:
